@@ -34,8 +34,13 @@
 
     <section id="controls" class="controls hidden">
       <div class="control-group">
-        <label for="year-select">Année</label>
-        <select id="year-select"></select>
+        <label for="period-type">Période</label>
+        <select id="period-type">
+          <option value="year">Année</option>
+          <option value="month">Mois</option>
+          <option value="week">Semaine</option>
+        </select>
+        <select id="period-value"></select>
       </div>
       <button id="copy-btn" class="btn btn-ghost" type="button">📋 Copier le résumé</button>
       <div class="control-group">

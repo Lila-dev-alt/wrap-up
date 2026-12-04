@@ -24,7 +24,7 @@ Un bouton « données de démo » permet de tester sans export.
 - Résumé copiable prêt à poster
 - **Générateur de post Instagram** : visuel 1080×1350 (4:5) ou 1080×1080 (1:1) en canvas,
   titre personnalisable, chiffres clés, coups de cœur, watermark @chocolat_et_livres, PNG téléchargeable
-- Filtre par année, étagère « read » uniquement
+- Filtre par période : année, mois ou semaine ISO (semaines 1-53, rattachement ISO 8601), étagère « read » uniquement
 
 ## Structure
 
@@ -49,4 +49,6 @@ node --test
   les guillemets doublés, CRLF et les colonnes manquantes.
 - Colonnes Goodreads utilisées : `Title`, `Author`, `My Rating`, `Average Rating`,
   `Number of Pages`, `Date Read`, `Exclusive Shelf`, `Read Count`.
+- Les semaines sont calculées en ISO 8601 : la semaine 1 est celle qui contient le premier jeudi de l'année,
+  les semaines commencent le lundi.
 - Les formats de date `yyyy/mm/dd` et `yyyy-mm-dd` sont acceptés.

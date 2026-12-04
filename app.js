@@ -8,7 +8,8 @@
     fileInput: document.getElementById('csv-file'),
     demoBtn: document.getElementById('demo-btn'),
     controls: document.getElementById('controls'),
-    yearSelect: document.getElementById('year-select'),
+    periodType: document.getElementById('period-type'),
+    periodValue: document.getElementById('period-value'),
     copyBtn: document.getElementById('copy-btn'),
     emptyState: document.getElementById('empty-state'),
     results: document.getElementById('results'),
@@ -35,6 +36,7 @@
   var rows = [];
   var lastSummary = '';
   var lastResult = null;
+  var periods = { years: [], months: [], weeks: [] };
 
   var DEMO_CSV = [
     'Book Id,Title,Author,My Rating,Average Rating,Number of Pages,Date Read,Exclusive Shelf,Read Count',
@@ -76,7 +78,12 @@
       loadCsv(DEMO_CSV);
     });
 
-    els.yearSelect.addEventListener('change', render);
+    els.periodType.addEventListener('change', function () {
+      fillPeriodValues();
+      render();
+    });
+
+    els.periodValue.addEventListener('change', render);
 
     els.posterBtn.addEventListener('click', generatePoster);
 
@@ -115,38 +122,98 @@
 
   function loadCsv(text) {
     rows = W.parseCsv(text);
-    fillYearSelect(collectYears(rows));
+    periods = collectPeriods(rows);
+    fillPeriodValues();
     els.controls.classList.remove('hidden');
     els.results.classList.remove('hidden');
     els.emptyState.classList.add('hidden');
     render();
   }
 
-  function collectYears(allRows) {
-    var years = {};
-    W.filterBooks(allRows, { shelf: 'read' }).forEach(function (row) {
-      var date = W.parseDate(row['Date Read']);
-      if (date) years[date.getFullYear()] = true;
-    });
-    return Object.keys(years).map(Number).sort(function (a, b) { return b - a; });
+  function pad2(value) {
+    return String(value).padStart(2, '0');
   }
 
-  function fillYearSelect(years) {
-    els.yearSelect.innerHTML = '';
-    var allOption = document.createElement('option');
-    allOption.value = 'all';
-    allOption.textContent = 'Toutes les années';
-    els.yearSelect.appendChild(allOption);
-    years.forEach(function (year) {
-      var option = document.createElement('option');
-      option.value = String(year);
-      option.textContent = String(year);
-      els.yearSelect.appendChild(option);
+  function collectPeriods(allRows) {
+    var years = {};
+    var months = {};
+    var weeks = {};
+    W.filterBooks(allRows, { shelf: 'read' }).forEach(function (row) {
+      var date = W.parseDate(row['Date Read']);
+      if (!date) return;
+      var year = date.getFullYear();
+      years[year] = true;
+      months[year + '-' + pad2(date.getMonth())] = { year: year, month: date.getMonth() };
+      var week = W.isoWeek(date);
+      weeks[year + '-W' + pad2(week.week)] = { year: year, week: week.week };
     });
-    if (years.length) els.yearSelect.value = String(years[0]);
+    return {
+      years: Object.keys(years).map(Number).sort(function (a, b) { return b - a; }),
+      months: Object.keys(months).map(function (key) { return months[key]; })
+        .sort(function (a, b) { return b.year - a.year || b.month - a.month; }),
+      weeks: Object.keys(weeks).map(function (key) { return weeks[key]; })
+        .sort(function (a, b) { return b.year - a.year || b.week - a.week; })
+    };
+  }
+
+  function addOption(select, value, label) {
+    var option = document.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    select.appendChild(option);
+  }
+
+  function fillPeriodValues() {
+    var type = els.periodType.value;
+    els.periodValue.innerHTML = '';
+
+    if (type === 'month') {
+      addOption(els.periodValue, 'all', 'Tous les mois');
+      periods.months.forEach(function (entry) {
+        addOption(els.periodValue, entry.year + '-' + pad2(entry.month),
+          W.MONTHS[entry.month] + ' ' + entry.year);
+      });
+    } else if (type === 'week') {
+      addOption(els.periodValue, 'all', 'Toutes les semaines');
+      periods.weeks.forEach(function (entry) {
+        addOption(els.periodValue, entry.year + '-W' + pad2(entry.week),
+          'Semaine ' + entry.week + ' · ' + entry.year);
+      });
+    } else {
+      addOption(els.periodValue, 'all', 'Toutes les années');
+      periods.years.forEach(function (year) {
+        addOption(els.periodValue, String(year), String(year));
+      });
+    }
+  }
+
+  function currentPeriodOptions() {
+    var type = els.periodType.value;
+    var raw = els.periodValue.value;
+    var options = { shelf: 'read' };
+    if (!raw || raw === 'all') return options;
+
+    if (type === 'year') {
+      options.year = Number(raw);
+    } else if (type === 'month') {
+      var monthParts = raw.split('-');
+      options.year = Number(monthParts[0]);
+      options.month = Number(monthParts[1]);
+    } else {
+      var weekParts = raw.split('-W');
+      options.year = Number(weekParts[0]);
+      options.week = Number(weekParts[1]);
+    }
+    return options;
   }
 
   function defaultPosterTitle(result) {
+    if (result.week !== null && result.week !== undefined) {
+      return 'Semaine ' + result.week + ' · ' + result.year;
+    }
+    if (result.month !== null && result.month !== undefined) {
+      return 'Lectures de ' + W.MONTHS[result.month] + ' ' + result.year;
+    }
     if (result.year) return 'Wrap-up ' + result.year;
     return 'Wrap-up de lecture';
   }
@@ -177,9 +244,7 @@
   }
 
   function render() {
-    var value = els.yearSelect.value;
-    var year = value === 'all' ? null : Number(value);
-    var result = W.computeWrapup(rows, { year: year, shelf: 'read' });
+    var result = W.computeWrapup(rows, currentPeriodOptions());
     lastResult = result;
     lastSummary = W.buildSummaryText(result);
     renderStats(result);
