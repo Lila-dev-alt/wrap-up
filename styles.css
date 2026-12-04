@@ -383,6 +383,39 @@ td.muted {
   color: var(--creme-soft);
 }
 
+#poster-title {
+  background: var(--card-2);
+  color: var(--blanc);
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+  padding: 0.5rem 0.9rem;
+  font-size: 1rem;
+  width: 200px;
+}
+
+#poster-title::placeholder {
+  color: rgba(250, 245, 236, 0.4);
+}
+
+.poster-canvas-wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+#poster-canvas {
+  max-width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid var(--bordure);
+  box-shadow: var(--ombre);
+}
+
+.poster-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.2rem;
+}
+
 .footer {
   text-align: center;
   padding: 1.5rem 1rem 2.5rem;

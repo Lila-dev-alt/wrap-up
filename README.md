@@ -22,13 +22,16 @@ Un bouton « données de démo » permet de tester sans export.
 - Top auteurs et coups de cœur 5★
 - Détail des lectures, trié du plus récent
 - Résumé copiable prêt à poster
+- **Générateur de post Instagram** : visuel 1080×1350 (4:5) ou 1080×1080 (1:1) en canvas,
+  titre personnalisable, chiffres clés, coups de cœur, watermark @chocolat_et_livres, PNG téléchargeable
 - Filtre par année, étagère « read » uniquement
 
 ## Structure
 
 ```
 wrapup.js          Moteur : parsing CSV, dates, statistiques du wrap-up (UMD : navigateur + Node)
-app.js             Interface : upload, sélection d'année, rendu des sections
+poster.js          Générateur du post Instagram (canvas 1080×1350 / 1080×1080)
+app.js             Interface : upload, sélection d'année, rendu des sections, export du post
 index.html         Page unique
 styles.css         Direction artistique chocolat & or
 test/              Tests Node (node:test)

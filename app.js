@@ -23,11 +23,18 @@
     monthsChart: document.getElementById('months-chart'),
     topAuthors: document.getElementById('top-authors'),
     fiveStars: document.getElementById('five-stars'),
-    booksTable: document.getElementById('books-table')
+    booksTable: document.getElementById('books-table'),
+    posterBtn: document.getElementById('poster-btn'),
+    posterSection: document.getElementById('poster-section'),
+    posterCanvas: document.getElementById('poster-canvas'),
+    posterTitle: document.getElementById('poster-title'),
+    posterFormat: document.getElementById('poster-format'),
+    posterDownload: document.getElementById('poster-download')
   };
 
   var rows = [];
   var lastSummary = '';
+  var lastResult = null;
 
   var DEMO_CSV = [
     'Book Id,Title,Author,My Rating,Average Rating,Number of Pages,Date Read,Exclusive Shelf,Read Count',
@@ -70,6 +77,26 @@
     });
 
     els.yearSelect.addEventListener('change', render);
+
+    els.posterBtn.addEventListener('click', generatePoster);
+
+    els.posterFormat.addEventListener('change', function () {
+      if (lastResult) drawPoster(lastResult);
+    });
+
+    els.posterDownload.addEventListener('click', function (event) {
+      event.preventDefault();
+      els.posterCanvas.toBlob(function (blob) {
+        if (!blob) return;
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = 'wrapup-' + (els.posterTitle.value.trim() || 'post').toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-') + '.png';
+        link.click();
+        URL.revokeObjectURL(url);
+      }, 'image/png');
+    });
 
     els.copyBtn.addEventListener('click', function () {
       if (!lastSummary) return;
@@ -119,10 +146,41 @@
     if (years.length) els.yearSelect.value = String(years[0]);
   }
 
+  function defaultPosterTitle(result) {
+    if (result.year) return 'Wrap-up ' + result.year;
+    return 'Wrap-up de lecture';
+  }
+
+  function loadFonts() {
+    if (!(document.fonts && document.fonts.load)) return Promise.resolve();
+    return Promise.all([
+      document.fonts.load('700 100px Caveat'),
+      document.fonts.load('500 30px \'Playfair Display\''),
+      document.fonts.ready
+    ]).catch(function () {});
+  }
+
+  function drawPoster(result) {
+    var title = els.posterTitle.value.trim() || defaultPosterTitle(result);
+    if (!els.posterTitle.value.trim()) els.posterTitle.placeholder = title;
+    window.WrapUpPoster.render(els.posterCanvas, result, {
+      format: els.posterFormat.value,
+      title: title
+    });
+  }
+
+  function generatePoster() {
+    if (!lastResult || !lastResult.bookCount) return;
+    els.posterSection.classList.remove('hidden');
+    loadFonts().then(function () { drawPoster(lastResult); });
+    els.posterSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   function render() {
     var value = els.yearSelect.value;
     var year = value === 'all' ? null : Number(value);
     var result = W.computeWrapup(rows, { year: year, shelf: 'read' });
+    lastResult = result;
     lastSummary = W.buildSummaryText(result);
     renderStats(result);
     renderMonths(result);
@@ -131,6 +189,11 @@
     renderTable(result);
     els.results.classList.remove('hidden');
     els.emptyState.classList.toggle('hidden', result.bookCount > 0);
+    els.posterBtn.disabled = result.bookCount === 0;
+    if (!els.posterSection.classList.contains('hidden')) {
+      if (result.bookCount) drawPoster(result);
+      else els.posterSection.classList.add('hidden');
+    }
   }
 
   function renderStats(result) {
