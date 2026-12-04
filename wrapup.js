@@ -84,16 +84,36 @@
     return Math.round(value * factor) / factor;
   }
 
+  function isoWeek(date) {
+    var d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    var dayNum = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    var yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    var week = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    return { year: d.getUTCFullYear(), week: week };
+  }
+
   function filterBooks(rows, options) {
     options = options || {};
     var shelf = options.shelf === undefined ? 'read' : options.shelf;
     var year = options.year === undefined ? null : options.year;
+    var month = options.month === undefined ? null : options.month;
+    var week = options.week === undefined ? null : options.week;
 
     return (rows || []).filter(function (row) {
       if (shelf !== null && String(row['Exclusive Shelf'] || '').trim() !== shelf) return false;
+      var date = parseDate(row['Date Read']);
       if (year !== null) {
-        var date = parseDate(row['Date Read']);
         if (!date || date.getFullYear() !== Number(year)) return false;
+      }
+      if (month !== null) {
+        if (!date || date.getMonth() !== Number(month)) return false;
+      }
+      if (week !== null) {
+        if (!date) return false;
+        var current = isoWeek(date);
+        if (current.week !== Number(week)) return false;
+        if (year !== null && current.year !== Number(year)) return false;
       }
       return true;
     });
@@ -114,13 +134,17 @@
   function computeWrapup(rows, options) {
     options = options || {};
     var year = options.year === undefined ? null : options.year;
+    var month = options.month === undefined ? null : options.month;
+    var week = options.week === undefined ? null : options.week;
     var shelf = options.shelf === undefined ? 'read' : options.shelf;
     var authorLimit = options.authorLimit === undefined ? 5 : options.authorLimit;
 
-    var books = filterBooks(rows, { year: year, shelf: shelf }).map(normalizeBook);
+    var books = filterBooks(rows, { year: year, month: month, week: week, shelf: shelf }).map(normalizeBook);
 
     var result = {
       year: year,
+      month: month,
+      week: week,
       shelf: shelf,
       bookCount: books.length,
       totalPages: 0,
@@ -206,8 +230,18 @@
     return result;
   }
 
+  function periodLabel(result) {
+    if (result.week !== null && result.week !== undefined) {
+      return 'Wrap-up semaine ' + result.week + (result.year ? ' · ' + result.year : '');
+    }
+    if (result.month !== null && result.month !== undefined) {
+      return 'Wrap-up ' + MONTHS[result.month] + (result.year ? ' ' + result.year : '');
+    }
+    return result.year ? 'Wrap-up ' + result.year : 'Wrap-up (toutes années)';
+  }
+
   function buildSummaryText(result) {
-    var period = result.year ? 'Wrap-up ' + result.year : 'Wrap-up (toutes années)';
+    var period = periodLabel(result);
     var lines = ['📚 ' + period];
     lines.push(result.bookCount + ' livre' + (result.bookCount > 1 ? 's' : '') + ' · ' +
       result.totalPages + ' page' + (result.totalPages > 1 ? 's' : '') + ' lues');
@@ -233,9 +267,11 @@
     parseDate: parseDate,
     toNumber: toNumber,
     round: round,
+    isoWeek: isoWeek,
     filterBooks: filterBooks,
     normalizeBook: normalizeBook,
     computeWrapup: computeWrapup,
+    periodLabel: periodLabel,
     buildSummaryText: buildSummaryText
   };
 });

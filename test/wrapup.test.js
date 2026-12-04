@@ -158,10 +158,57 @@ test('filterBooks : exclut les livres sans date quand une année est demandée',
   assert.ok(filtered.every((row) => row['Date Read'] && row['Date Read'].startsWith('2025')));
 });
 
+test('isoWeek : calcule la semaine ISO d\'une date simple', () => {
+  const week = W.isoWeek(new Date(2025, 0, 15));
+  assert.deepStrictEqual(week, { year: 2025, week: 3 });
+});
+
+test('isoWeek : gère les dimanches (fin de semaine ISO)', () => {
+  const week = W.isoWeek(new Date(2024, 11, 1));
+  assert.deepStrictEqual(week, { year: 2024, week: 48 });
+});
+
+test('isoWeek : rattache les jours de bordure à l\'année ISO', () => {
+  const week = W.isoWeek(new Date(2024, 11, 30));
+  assert.deepStrictEqual(week, { year: 2025, week: 1 });
+});
+
 test('filterBooks : combine étagère et année', () => {
   const filtered = W.filterBooks(books(), { year: 2024, shelf: 'read' });
   assert.strictEqual(filtered.length, 1);
   assert.strictEqual(filtered[0].Title, '1984');
+});
+
+test('computeWrapup : filtre par mois', () => {
+  const result = W.computeWrapup(books(), { year: 2025, month: 2 });
+  assert.strictEqual(result.bookCount, 2);
+  assert.deepStrictEqual(
+    result.books.map((book) => book.title).sort(),
+    ['L\'Étranger', 'Project Hail Mary']
+  );
+});
+
+test('computeWrapup : filtre par semaine ISO', () => {
+  const result = W.computeWrapup(books(), { year: 2025, week: 10 });
+  assert.strictEqual(result.bookCount, 1);
+  assert.strictEqual(result.books[0].title, 'Project Hail Mary');
+});
+
+test('computeWrapup : filtre par semaine incluant un dimanche', () => {
+  const result = W.computeWrapup(books(), { year: 2024, week: 48 });
+  assert.strictEqual(result.bookCount, 1);
+  assert.strictEqual(result.books[0].title, '1984');
+});
+
+test('periodLabel : libellé mois et semaine', () => {
+  assert.strictEqual(W.periodLabel(W.computeWrapup(books(), { year: 2025, month: 2 })), 'Wrap-up Mars 2025');
+  assert.strictEqual(W.periodLabel(W.computeWrapup(books(), { year: 2025, week: 10 })), 'Wrap-up semaine 10 · 2025');
+  assert.strictEqual(W.periodLabel(W.computeWrapup(books(), { year: 2025 })), 'Wrap-up 2025');
+});
+
+ test('buildSummaryText : utilise le libellé de période du mois', () => {
+  const result = W.computeWrapup(books(), { year: 2025, month: 2 });
+  assert.ok(W.buildSummaryText(result).includes('Wrap-up Mars 2025'));
 });
 
 test('computeWrapup : compte les livres lus en 2025', () => {
