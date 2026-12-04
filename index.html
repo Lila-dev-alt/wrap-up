@@ -38,6 +38,15 @@
         <select id="year-select"></select>
       </div>
       <button id="copy-btn" class="btn btn-ghost" type="button">📋 Copier le résumé</button>
+      <div class="control-group">
+        <label for="poster-title">Titre du post</label>
+        <input type="text" id="poster-title" placeholder="Wrap-up 2025">
+        <select id="poster-format">
+          <option value="portrait">4:5 · portrait</option>
+          <option value="square">1:1 · carré</option>
+        </select>
+      </div>
+      <button id="poster-btn" class="btn" type="button">🖼️ Générer le post</button>
     </section>
 
     <div id="empty-state" class="empty-state hidden">
@@ -86,7 +95,17 @@
     </div>
   </main>
 
-  <footer class="footer">
+    <section id="poster-section" class="card poster-section hidden">
+      <h2><span class="doodle" aria-hidden="true">✦</span> Ton post Instagram</h2>
+      <div class="poster-canvas-wrapper">
+        <canvas id="poster-canvas" width="1080" height="1350"></canvas>
+      </div>
+      <div class="poster-actions">
+        <a id="poster-download" class="btn" download="wrapup-post.png" href="#">⬇️ Télécharger le PNG</a>
+      </div>
+    </section>
+
+    <footer class="footer">
     <div class="ornament" aria-hidden="true">
       <span class="line"></span>
       <span class="star">✦</span>
@@ -97,6 +116,7 @@
   </footer>
 
   <script src="wrapup.js"></script>
+  <script src="poster.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

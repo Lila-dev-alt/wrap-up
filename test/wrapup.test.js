@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const W = require('../wrapup.js');
+const Poster = require('../poster.js');
 
 const CSV = [
   'Book Id,Title,Author,My Rating,Average Rating,Number of Pages,Year Published,Date Read,Date Added,Exclusive Shelf,Read Count',
@@ -302,6 +303,35 @@ test('buildSummaryText : mentionne le nombre de livres et de pages', () => {
   assert.ok(summary.includes('Wrap-up 2025'));
   assert.ok(summary.includes('6 livres'));
   assert.ok(summary.includes('2613 pages'));
+});
+
+test('pickBooksForPoster : priorise les 5 étoiles puis les plus récents', () => {
+  const result = W.computeWrapup(books(), { year: 2025 });
+  const picked = Poster.pickBooksForPoster(result.books, 3);
+  assert.deepStrictEqual(
+    picked.map((book) => book.title),
+    ['Le Petit Prince', 'Project Hail Mary', 'Dune']
+  );
+});
+
+test('pickBooksForPoster : respecte la limite et complète avec les lectures moins bien notées', () => {
+  const result = W.computeWrapup(books());
+  const picked = Poster.pickBooksForPoster(result.books, 5);
+  assert.strictEqual(picked.length, 5);
+  assert.strictEqual(picked[3].title, 'Le Nom du vent, tome 1');
+  assert.strictEqual(picked[4].title, '1984');
+});
+
+test('poster : expose les formats portrait 1080×1350 et carré 1080×1080', () => {
+  assert.deepStrictEqual(Poster.LAYOUTS.portrait.width, 1080);
+  assert.deepStrictEqual(Poster.LAYOUTS.portrait.height, 1350);
+  assert.deepStrictEqual(Poster.LAYOUTS.square.width, 1080);
+  assert.deepStrictEqual(Poster.LAYOUTS.square.height, 1080);
+});
+
+test('poster : formate les nombres avec des espaces de milliers', () => {
+  assert.strictEqual(Poster.formatNumber(2613), '2 613');
+  assert.strictEqual(Poster.formatNumber(123456), '123 456');
 });
 
 test('buildSummaryText : mentionne le meilleur mois et les auteurs', () => {
