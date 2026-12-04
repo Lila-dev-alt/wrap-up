@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wrap-up de lecture · @chocolat_et_livres</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="header">
+    <p class="tagline">dreaming out loud</p>
+    <h1>Wrap-up de lecture</h1>
+    <div class="ornament" aria-hidden="true">
+      <span class="line"></span>
+      <span class="star">✦</span>
+      <span class="line"></span>
+    </div>
+    <p class="subtitle">Transforme ton export CSV Goodreads en bilan cosy de tes lectures.</p>
+  </header>
+
+  <main class="container">
+    <section id="upload-section" class="card">
+      <div id="drop-zone" class="drop-zone">
+        <p><strong>Glisse ton fichier CSV ici</strong> · ou</p>
+        <label class="btn" for="csv-file">Choisir un fichier</label>
+        <input type="file" id="csv-file" accept=".csv,text/csv" hidden>
+        <p class="hint">Goodreads → Mes livres → Importer/Exporter → Exporter ta bibliothèque</p>
+      </div>
+      <button id="demo-btn" class="btn btn-ghost" type="button">✨ Essayer avec des données de démo</button>
+    </section>
+
+    <section id="controls" class="controls hidden">
+      <div class="control-group">
+        <label for="year-select">Année</label>
+        <select id="year-select"></select>
+      </div>
+      <button id="copy-btn" class="btn btn-ghost" type="button">📋 Copier le résumé</button>
+    </section>
+
+    <div id="empty-state" class="empty-state hidden">
+      <p>Aucune donnée à afficher pour cette sélection. ☾</p>
+    </div>
+
+    <div id="results" class="hidden">
+      <section class="stats-grid">
+        <div class="stat-card"><span class="stat-value" id="stat-books">0</span><span class="stat-label">Livres lus</span></div>
+        <div class="stat-card"><span class="stat-value" id="stat-pages">0</span><span class="stat-label">Pages lues</span></div>
+        <div class="stat-card"><span class="stat-value" id="stat-avg-pages">0</span><span class="stat-label">Pages / livre</span></div>
+        <div class="stat-card"><span class="stat-value" id="stat-rating">–</span><span class="stat-label">Ma note moy.</span></div>
+        <div class="stat-card"><span class="stat-value" id="stat-gr-rating">–</span><span class="stat-label">Note Goodreads moy.</span></div>
+        <div class="stat-card"><span class="stat-value" id="stat-authors">0</span><span class="stat-label">Auteurs distincts</span></div>
+        <div class="stat-card"><span class="stat-value" id="stat-rereads">0</span><span class="stat-label">Re-lectures</span></div>
+        <div class="stat-card"><span class="stat-value" id="stat-unrated">0</span><span class="stat-label">Non notés</span></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="doodle" aria-hidden="true">✦</span> Livres par mois</h2>
+        <div id="months-chart" class="months-chart"></div>
+      </section>
+
+      <div class="two-columns">
+        <section class="card">
+          <h2><span class="doodle" aria-hidden="true">✦</span> Top auteurs</h2>
+          <ol id="top-authors" class="top-authors"></ol>
+        </section>
+        <section class="card">
+          <h2><span class="doodle" aria-hidden="true">☾</span> Coups de cœur (5★)</h2>
+          <ul id="five-stars" class="five-stars"></ul>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2><span class="doodle" aria-hidden="true">♡</span> Détail des lectures</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Titre</th><th>Auteur</th><th>Pages</th><th>Ma note</th><th>Lu le</th></tr>
+            </thead>
+            <tbody id="books-table"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="ornament" aria-hidden="true">
+      <span class="line"></span>
+      <span class="star">✦</span>
+      <span class="line"></span>
+    </div>
+    <p class="handle">@chocolat_et_livres</p>
+    <p class="privacy">100 % local — tes données ne quittent jamais ton navigateur.</p>
+  </footer>
+
+  <script src="wrapup.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
